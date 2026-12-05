@@ -39,8 +39,13 @@ export interface ExamCalendarItem {
   source_url?: string | null;
 }
 
+const DEFAULT_API_BASE_URL =
+  process.env.NODE_ENV === "production"
+    ? "https://api.sarthi99.com"
+    : "http://localhost:8000";
+
 export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+  process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_BASE_URL
 ).replace(/\/+$/, "");
 
 let memoryCsrfToken: string | null = null;
