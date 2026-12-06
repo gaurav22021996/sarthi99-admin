@@ -24,6 +24,57 @@ export type AdminStandbyVaultListResponse = Schemas["AdminStandbyVaultListRespon
 export type AdminPipelineFlags = Schemas["AdminPipelineFlagsOut"];
 export type AdminAuditLogListResponse = Schemas["AdminAuditLogListResponse"];
 
+export interface TelegramPublicationRow {
+  id: string;
+  contentType: string;
+  contentId: string;
+  channelId: string;
+  status: string;
+  telegramMessageId?: number | null;
+  ogVersion: number;
+  shareUrl: string;
+  errorMessage?: string | null;
+  triggeredBy: string;
+  scheduledFor?: string | null;
+  postedAt?: string | null;
+  createdAt?: string | null;
+}
+
+export interface AdminTelegramStatusResponse {
+  enabled: boolean;
+  botConfigured: boolean;
+  bot?: { id?: number; username?: string | null; firstName?: string | null } | null;
+  defaultChannelId?: string | null;
+  sectorChannels: Record<string, string>;
+  autoPublishTypes: string[];
+  dailyCap: number;
+  minIntervalMinutes: number;
+  sentToday: number;
+  publications: TelegramPublicationRow[];
+}
+
+export interface AdminTelegramDetectResponse {
+  discoveredChannels: Array<{ id: string; title?: string; username?: string | null; type?: string }>;
+  checkedChannel?: { ok: boolean; id: string; title?: string; username?: string | null; type?: string; error?: string } | null;
+}
+
+export interface AdminTelegramPreviewResponse {
+  contentType: string;
+  contentId: string;
+  deliveryMode: "poll" | "message";
+  textHtml: string;
+  previewUrl: string;
+  ctaUrl: string;
+  ctaLabel: string;
+  ogImageUrl?: string | null;
+  pollQuestion?: string | null;
+  pollDescription?: string | null;
+  pollOptions?: string[];
+  pollCorrectOptionIndex?: number | null;
+  pollExplanation?: string | null;
+  recommendedChannelId?: string | null;
+}
+
 export interface ExamCalendarItem {
   id: string;
   sector_id: string;
@@ -389,4 +440,48 @@ export const adminApi = {
     offset?: number;
     limit?: number;
   }) => apiRequest<AdminAuditLogListResponse>(`/admin/audit-logs${toQuery(params)}`),
+
+  // Telegram Channel Publishing
+  getTelegramStatus: () => apiRequest<AdminTelegramStatusResponse>("/admin/telegram/status"),
+  detectTelegramChannels: (channelId?: string) =>
+    apiRequest<AdminTelegramDetectResponse>(
+      `/admin/telegram/detect-channels${channelId ? `?channel_id=${encodeURIComponent(channelId)}` : ""}`,
+      { method: "POST" }
+    ),
+  previewTelegramPost: (payload: {
+    contentType: "challenge" | "reel" | "test" | "post";
+    contentId: string;
+    customHook?: string;
+    ctaLabel?: string;
+    ogVersion?: number;
+  }) =>
+    apiRequest<AdminTelegramPreviewResponse>("/admin/telegram/preview", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  publishToTelegram: (payload: {
+    contentType: "challenge" | "reel" | "test" | "post";
+    contentId: string;
+    channelId?: string;
+    customHook?: string;
+    ctaLabel?: string;
+    forceRepost?: boolean;
+  }) =>
+    apiRequest<{
+      status: string;
+      publication_id?: string;
+      channel_id?: string;
+      telegram_message_id?: number;
+      share_url?: string;
+      og_version?: number;
+      og_image_url?: string;
+    }>("/admin/telegram/publish", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  sendTelegramTestPing: (payload: { channelId?: string; testUrl?: string }) =>
+    apiRequest<{ ok: boolean; message_id?: number; chat_id?: string }>("/admin/telegram/test-ping", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };

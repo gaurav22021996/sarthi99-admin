@@ -9,6 +9,7 @@ import { Delete02Icon, Megaphone01Icon } from "@hugeicons/core-free-icons";
 
 import { AdminShell } from "@/components/admin-shell";
 import { DataTable } from "@/components/data-table";
+import { TelegramPanel } from "@/components/telegram-panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,7 @@ export default function OpsPage() {
         <TabsList>
           <TabsTrigger value="vault">Standby Vault</TabsTrigger>
           <TabsTrigger value="announcements">Push Announcements</TabsTrigger>
+          <TabsTrigger value="telegram">Telegram Channel</TabsTrigger>
           <TabsTrigger value="flags">Pipeline Flags</TabsTrigger>
         </TabsList>
 
@@ -261,6 +263,10 @@ export default function OpsPage() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="telegram" className="pt-2">
+          <TelegramPanel />
         </TabsContent>
 
         <TabsContent value="flags" className="pt-2">

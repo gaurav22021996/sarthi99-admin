@@ -117,6 +117,22 @@ function VerifyDetailContent() {
     onError: (err) => toast.add({ title: err instanceof ApiError ? err.detail : "Verification update failed.", type: "error" }),
   });
 
+  const telegramPublishMutation = useMutation({
+    mutationFn: () =>
+      adminApi.publishToTelegram({
+        contentType: contentType as "challenge" | "reel" | "test" | "post",
+        contentId: itemId,
+      }),
+    onSuccess: (res) => {
+      const msg =
+        res.status === "already_sent"
+          ? `Already on Telegram (${res.channel_id})`
+          : `Posted to Telegram (${res.channel_id}, msg #${res.telegram_message_id ?? "?"})`;
+      toast.add({ title: msg, type: "success" });
+    },
+    onError: (err) => toast.add({ title: err instanceof ApiError ? err.detail : "Telegram publish failed.", type: "error" }),
+  });
+
   const featureMutation = useMutation({
     mutationFn: (isFeatured: boolean) => adminApi.toggleFeature(contentType, itemId, isFeatured),
     onSuccess: async (res) => {
@@ -322,6 +338,22 @@ function VerifyDetailContent() {
                       {data.isFeatured ? "Unfeature" : "Feature on Feed"}
                     </Button>
                   )}
+
+                  {data.verificationStatus === "verified" &&
+                    data.isPublished &&
+                    !data.isTakenDown &&
+                    ["challenge", "reel", "test", "post"].includes(data.contentType) &&
+                    hasRole("content_reviewer", "moderator", "ops_admin", "super_admin") && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={telegramPublishMutation.isPending}
+                        onClick={() => telegramPublishMutation.mutate()}
+                      >
+                        {telegramPublishMutation.isPending && <Spinner data-icon="inline-start" />}
+                        Post to Telegram
+                      </Button>
+                    )}
 
                   {data.contentType === "test" && hasRole("ops_admin", "moderator", "super_admin") && (
                     <>
