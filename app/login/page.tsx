@@ -24,7 +24,7 @@ import { adminApi, ApiError } from "@/lib/api-client";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { refreshAdmin } = useAdminAuth();
+  const { setAdminUser } = useAdminAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
     setPending(true);
     try {
       const res = await adminApi.login(email, password);
-      await refreshAdmin();
+      setAdminUser(res.admin);
       toast.add({ title: `Signed in as ${res.admin.name}`, type: "success" });
       router.replace(res.mustChangePassword ? "/change-password" : "/");
     } catch (err) {

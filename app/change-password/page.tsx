@@ -24,7 +24,7 @@ import { adminApi, ApiError } from "@/lib/api-client";
 
 export default function ChangePasswordPage() {
   const router = useRouter();
-  const { admin, refreshAdmin, logout } = useAdminAuth();
+  const { admin, setAdminUser, logout } = useAdminAuth();
   const [currentPassword, setCurrentPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -44,8 +44,8 @@ export default function ChangePasswordPage() {
     }
     setPending(true);
     try {
-      await adminApi.changePassword(currentPassword, newPassword);
-      await refreshAdmin();
+      const res = await adminApi.changePassword(currentPassword, newPassword);
+      setAdminUser(res.admin);
       toast.add({ title: "Password updated successfully.", type: "success" });
       router.replace("/");
     } catch (err) {

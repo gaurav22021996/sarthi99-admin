@@ -13,6 +13,7 @@ interface AdminAuthContextValue {
   admin: AdminUser | null;
   isLoading: boolean;
   hasRole: (...roles: string[]) => boolean;
+  setAdminUser: (admin: AdminUser | null) => void;
   refreshAdmin: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -21,6 +22,7 @@ const AdminAuthContext = React.createContext<AdminAuthContextValue>({
   admin: null,
   isLoading: true,
   hasRole: () => false,
+  setAdminUser: () => {},
   refreshAdmin: async () => {},
   logout: async () => {},
 });
@@ -77,6 +79,13 @@ function AdminAuthGate({ children }: { children: React.ReactNode }) {
     [admin]
   );
 
+  const setAdminUser = React.useCallback(
+    (nextAdmin: AdminUser | null) => {
+      queryClient.setQueryData(["admin", "me"], nextAdmin);
+    },
+    [queryClient]
+  );
+
   const refreshAdmin = React.useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ["admin", "me"] });
   }, [queryClient]);
@@ -96,6 +105,7 @@ function AdminAuthGate({ children }: { children: React.ReactNode }) {
         admin: admin ?? null,
         isLoading,
         hasRole,
+        setAdminUser,
         refreshAdmin,
         logout,
       }}
