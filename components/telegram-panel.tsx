@@ -136,7 +136,7 @@ export function TelegramPanel() {
                 <Badge variant="outline">Default: {statusData.defaultChannelId}</Badge>
               )}
               <Badge variant="outline">
-                Sent Today: {statusData?.sentToday ?? 0} / {statusData?.dailyCap ?? 8}
+                Sent Today: {statusData?.sentToday ?? 0} / {statusData?.dailyCap ?? 40}
               </Badge>
             </div>
           )}
