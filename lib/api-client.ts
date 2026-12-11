@@ -22,6 +22,32 @@ export type AdminTaxonomyResponse = Schemas["AdminTaxonomyResponse"];
 export type AdminExamOut = Schemas["AdminExamOut"];
 export type AdminStandbyVaultListResponse = Schemas["AdminStandbyVaultListResponse"];
 export type AdminPipelineFlags = Schemas["AdminPipelineFlagsOut"];
+
+export interface AdminPlatformVersionConfig {
+  min_supported_version?: string;
+  latest_version?: string;
+  store_url?: string;
+}
+
+export interface AdminAppVersionConfig {
+  ios: {
+    min_supported_version: string;
+    latest_version: string;
+    store_url: string;
+  };
+  android: {
+    min_supported_version: string;
+    latest_version: string;
+    store_url: string;
+  };
+  force_update_message: string;
+}
+
+export interface AdminAppVersionPatchInput {
+  ios?: AdminPlatformVersionConfig;
+  android?: AdminPlatformVersionConfig;
+  force_update_message?: string;
+}
 export type AdminAuditLogListResponse = Schemas["AdminAuditLogListResponse"];
 
 export interface TelegramPublicationRow {
@@ -420,6 +446,12 @@ export const adminApi = {
   deleteStandbyVault: (id: string) =>
     apiRequest<{ status: string; id: string }>(`/admin/standby-vault/${id}`, { method: "DELETE" }),
   getPipelineFlags: () => apiRequest<AdminPipelineFlags>("/admin/ops/flags"),
+  getAppVersionConfig: () => apiRequest<AdminAppVersionConfig>("/admin/ops/app-version"),
+  updateAppVersionConfig: (payload: AdminAppVersionPatchInput) =>
+    apiRequest<AdminAppVersionConfig>("/admin/ops/app-version", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
 
   previewAnnouncement: (payload: Schemas["AdminAnnouncementInput"]) =>
     apiRequest<Schemas["AdminAnnouncementPreviewResponse"]>("/admin/announcements/preview", {
