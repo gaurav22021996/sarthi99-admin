@@ -10,6 +10,7 @@ import { Delete02Icon, Megaphone01Icon } from "@hugeicons/core-free-icons";
 import { AdminShell } from "@/components/admin-shell";
 import { DataTable } from "@/components/data-table";
 import { AppVersionPanel } from "@/components/app-version-panel";
+import { AppCampaignPanel } from "@/components/app-campaign-panel";
 import { TelegramPanel } from "@/components/telegram-panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -162,6 +163,7 @@ export default function OpsPage() {
           <TabsTrigger value="announcements">Push Announcements</TabsTrigger>
           <TabsTrigger value="telegram">Telegram Channel</TabsTrigger>
           <TabsTrigger value="app-version">App Version</TabsTrigger>
+          <TabsTrigger value="campaign">Campaign &amp; Splash</TabsTrigger>
           <TabsTrigger value="flags">Pipeline Flags</TabsTrigger>
         </TabsList>
 
@@ -273,6 +275,10 @@ export default function OpsPage() {
 
         <TabsContent value="app-version" className="pt-2">
           <AppVersionPanel />
+        </TabsContent>
+
+        <TabsContent value="campaign" className="pt-2">
+          <AppCampaignPanel />
         </TabsContent>
 
         <TabsContent value="flags" className="pt-2">

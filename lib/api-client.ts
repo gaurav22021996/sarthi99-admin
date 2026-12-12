@@ -29,6 +29,58 @@ export interface AdminPlatformVersionConfig {
   store_url?: string;
 }
 
+export type CampaignIconKey =
+  | "default"
+  | "republic"
+  | "independence"
+  | "gandhi_jayanti"
+  | "new_year"
+  | "makar_sankranti"
+  | "vasant_panchami"
+  | "mahashivratri"
+  | "holi"
+  | "eid"
+  | "raksha_bandhan"
+  | "janmashtami"
+  | "ganesh_chaturthi"
+  | "navratri"
+  | "diwali"
+  | "chhath"
+  | "guru_nanak"
+  | "christmas"
+  | "teachers_day"
+  | "childrens_day"
+  | "exam_special"
+  | "mega_offer";
+export type CampaignSplashFit = "contain" | "cover";
+export type CampaignSplashFrequency = "every_launch" | "once_per_day" | "once_per_campaign";
+
+export interface CampaignSplashConfig {
+  enabled: boolean;
+  image_url: string;
+  bg_color?: string;
+  fit?: CampaignSplashFit;
+  duration_ms?: number;
+  start_at?: string | null;
+  end_at?: string | null;
+  frequency?: CampaignSplashFrequency;
+}
+
+export interface CampaignOtaConfig {
+  urgent?: boolean;
+  message?: string | null;
+}
+
+export interface CampaignConfig {
+  id: string;
+  enabled: boolean;
+  start_at?: string | null;
+  end_at?: string | null;
+  icon_key?: CampaignIconKey;
+  splash?: CampaignSplashConfig | null;
+  ota?: CampaignOtaConfig | null;
+}
+
 export interface AdminAppVersionConfig {
   ios: {
     min_supported_version: string;
@@ -41,12 +93,15 @@ export interface AdminAppVersionConfig {
     store_url: string;
   };
   force_update_message: string;
+  server_time?: string | null;
+  campaign?: CampaignConfig | null;
 }
 
 export interface AdminAppVersionPatchInput {
   ios?: AdminPlatformVersionConfig;
   android?: AdminPlatformVersionConfig;
   force_update_message?: string;
+  campaign?: CampaignConfig | null;
 }
 export type AdminAuditLogListResponse = Schemas["AdminAuditLogListResponse"];
 
